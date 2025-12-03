@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>クリスマス ケーキデザイナー</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f7f7; /* 明るい背景 */
+        }
+        .christmas-bg {
+            background: linear-gradient(135deg, #d32f2f 0%, #ff5757 100%); /* クリスマスレッド */
+        }
+        .sidebar {
+            background-color: #ffffff;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .decoration-btn {
+            transition: all 0.1s;
+            transform: scale(1);
+        }
+        .decoration-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+        }
+        .decoration-btn.selected {
+            border: 4px solid #38a169; /* エメラルドグリーン */
+            background-color: #e6fffa;
+        }
+        canvas {
+            border-radius: 1.5rem; /* ケーキエリアも丸く */
+            border: 8px solid #38a169;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.1);
+            background-color: #e0f2f1; /* わずかに明るい背景 */
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 sm:p-8 flex items-center justify-center christmas-bg">
+
+    <div id="app" class="w-full max-w-6xl p-4 sm:p-8 bg-white rounded-3xl shadow-2xl">
+        <h1 class="text-4xl font-bold text-center mb-6 text-red-600">
+            🎉 オリジナル・クリスマスケーキデザイナー 🎉
+        </h1>
+
+        <div class="flex flex-col lg:flex-row gap-6">
+
+            <!-- ケーキエリア (右側/下側) -->
+            <div class="flex-grow flex flex-col items-center p-4">
+                <p id="message-box" class="text-xl font-semibold mb-4 text-gray-700 h-8">
+                    まずは形を選んで、ケーキ作りを始めよう！
+                </p>
+                <div class="w-full max-w-xl aspect-square">
+                    <canvas id="cakeCanvas" class="w-full h-full"></canvas>
+                </div>
+            </div>
+
+            <!-- コントロールパネル (左側/上側) -->
+            <div class="sidebar p-4 lg:w-96 rounded-2xl">
+                <h2 class="text-2xl font-bold mb-4 text-green-700 border-b pb-2">アイテムを選ぶ</h2>
+
+                <!-- 1. ケーキの形 (Shape) -->
+                <h3 class="font-bold mt-4 mb-2 text-lg text-red-500">1. ケーキの形</h3>
+                <div class="flex flex-wrap gap-2">
+                    <button class="decoration-btn px-4 py-2 rounded-full bg-blue-100" data-type="shape" data-value="round">⭕ 丸型</button>
+                    <button class="decoration-btn px-4 py-2 rounded-full bg-blue-100" data-type="shape" data-value="square">⏹️ 四角型</button>
+                </div>
+
+                <!-- 2. 土台の色 (Base Color) -->
+                <h3 class="font-bold mt-4 mb-2 text-lg text-red-500">2. 土台の色</h3>
+                <div class="flex flex-wrap gap-2">
+                    <button class="decoration-btn px-4 py-2 rounded-full bg-yellow-200" data-type="base" data-value="white">🎂 スポンジ</button>
+                    <button class="decoration-btn px-4 py-2 rounded-full bg-amber-700 text-white" data-type="base" data-value="chocolate">🍫 チョコレート</button>
+                    <button class="decoration-btn px-4 py-2 rounded-full bg-pink-300" data-type="base" data-value="pink">🍓 いちご</button>
+                </div>
+
+                <!-- 3. コーティング (Frosting) -->
+                <h3 class="font-bold mt-4 mb-2 text-lg text-red-500">3. ケーキのコーティング</h3>
+                <div class="flex flex-wrap gap-2">
+                    <button class="decoration-btn px-4 py-2 rounded-full bg-white border border-gray-300" data-type="frosting" data-value="white">🥛 生クリーム</button>
+                    <button class="decoration-btn px-4 py-2 rounded-full bg-pink-200" data-type="frosting" data-value="pink">🌸 いちごクリーム</button>
+                    <button class="decoration-btn px-4 py-2 rounded-full bg-yellow-700 text-white" data-type="frosting" data-value="chocolate">🌰 チョコクリーム</button>
+                </div>
+
+                <!-- 4. デコレーション (Toppings) -->
+                <h3 class="font-bold mt-4 mb-2 text-lg text-red-500">4. デコレーション</h3>
+                
+                <!-- ホイップクリーム -->
+                <p class="text-sm text-gray-600 mb-1">💡 ホイップクリーム</p>
+                <div class="flex flex-wrap gap-2 mb-3">
+                    <button class="decoration-btn p-3 rounded-xl bg-white border border-gray-300 text-xl" data-type="topping" data-value="white_piping">⚪ 生ホイップ</button>
+                    <button class="decoration-btn p-3 rounded-xl bg-pink-300 text-xl" data-type="topping" data-value="strawberry_piping">💖 いちごホイップ</button>
+                    <button class="decoration-btn p-3 rounded-xl bg-yellow-700 text-white text-xl" data-type="topping" data-value="chocolate_piping">🟤 チョコホイップ</button>
+                </div>
+
+                <!-- その他のデコレーション -->
+                <p class="text-sm text-gray-600 mb-1">💡 アイテム</p>
+                <div class="grid grid-cols-3 gap-2">
+                    <button class="decoration-btn p-3 rounded-xl bg-red-100 text-3xl" data-type="topping" data-value="🍓">🍓</button>
+                    <button class="decoration-btn p-3 rounded-xl bg-green-100 text-3xl" data-type="topping" data-value="🎅">🎅</button>
+                    <button class="decoration-btn p-3 rounded-xl bg-yellow-100 text-3xl" data-type="topping" data-value="🕯️">🕯️</button>
+                    <button class="decoration-btn p-3 rounded-xl bg-blue-100 text-3xl" data-type="topping" data-value="⭐">⭐</button>
+                    <button class="decoration-btn p-3 rounded-xl bg-purple-100 text-3xl" data-type="topping" data-value="🎀">🎀</button>
+                    <button class="decoration-btn p-3 rounded-xl bg-gray-200 text-3xl" data-type="topping" data-value="🎁">🎁</button>
+                </div>
+
+                <!-- 5. アクションボタン -->
+                <div class="mt-8 pt-4 border-t">
+                    <button id="undoButton" class="w-full py-3 mb-3 bg-blue-500 hover:bg-blue-600 text-white font-bold rounded-xl shadow-md transition duration-150">
+                        ↩️ デコレーションを一つ戻す
+                    </button>
+                    <button id="resetButton" class="w-full py-3 mb-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl shadow-md transition duration-150">
+                        🔄 ケーキをリセット
+                    </button>
+                    <button id="downloadButton" class="w-full py-3 bg-green-600 hover:bg-green-700 text-white font-bold rounded-xl shadow-md transition duration-150">
+                        💾 完成！ダウンロード
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // キャンバスとコンテキストの取得
+        const canvas = document.getElementById('cakeCanvas');
+        const ctx = canvas.getContext('2d');
+        const messageBox = document.getElementById('message-box');
+
+        // ケーキの状態を保存するオブジェクト
+        let cakeState = {
+            shape: null, // 'round', 'square'
+            base: null, // 'white', 'chocolate', 'pink'
+            frosting: null, // 'white', 'chocolate', 'pink'
+            toppings: [] // { x: number, y: number, value: string (emoji or piping_type) }
+        };
+
+        // 現在選択されているデコレーションアイテム
+        let selectedItem = {
+            type: null,
+            value: null
+        };
+
+        // 描画サイズ設定
+        const CANVAS_SIZE = 500;
+        canvas.width = CANVAS_SIZE;
+        canvas.height = CANVAS_SIZE;
+        const CAKE_CENTER_X = CANVAS_SIZE / 2;
+        const CAKE_CENTER_Y = CANVAS_SIZE / 2;
+        
+        // ケーキの寸法 (丸型用)
+        const CAKE_ROUND_RADIUS_X = CANVAS_SIZE * 0.3; // 楕円の幅の半径
+        const CAKE_ROUND_RADIUS_Y = CANVAS_SIZE * 0.15; // 楕円の高さの半径
+        const CAKE_HEIGHT = CANVAS_SIZE * 0.25; // ケーキの高さ
+        const CAKE_Y_OFFSET = CAKE_ROUND_RADIUS_Y; // 上の楕円の高さの半径分
+
+        // ケーキの寸法 (四角型用)
+        const CAKE_SQUARE_SIZE = CANVAS_SIZE * 0.6; // 正方形の一辺
+        const CAKE_SQUARE_DEPTH_OFFSET = CAKE_SQUARE_SIZE * 0.15; // 奥行きの視差オフセット
+
+        // ホイップクリームの色定義
+        const PIPING_COLORS = {
+            'white_piping': '#F8F8FF', 
+            'strawberry_piping': '#FADDE1', 
+            'chocolate_piping': '#A1887F'
+        };
+
+        /**
+         * 色を濃くしたり薄くしたりするヘルパー関数
+         * @param {string} color - 元の色 ('#RRGGBB' or color name)
+         * @param {number} percent - 変化率 (-100 to 100)
+         * @returns {string} 調整後の色
+         */
+        function shadeColor(color, percent) {
+            // 簡易的な色調整（ベースの色名に対応）
+            const colorMap = {
+                // 土台の色
+                'white': '#F0D1A0',
+                'chocolate': '#5D4037',
+                'pink': '#F4BBBE',
+                // クリームの色
+                'white_frosting': '#F8F8FF',
+                'chocolate_frosting': '#A1887F',
+                'pink_frosting': '#FADDE1',
+            };
+            let c = colorMap[color] || color;
+
+            if (c.startsWith('#')) {
+                c = c.substring(1);
+            } else if (c.length === 3) {
+                c = c[0] + c[0] + c[1] + c[1] + c[2] + c[2];
+            }
+
+            let R = parseInt(c.substring(0, 2), 16);
+            let G = parseInt(c.substring(2, 4), 16);
+            let B = parseInt(c.substring(4, 6), 16);
+
+            R = parseInt(R * (100 + percent) / 100);
+            G = parseInt(G * (100 + percent) / 100);
+            B = parseInt(B * (100 + percent) / 100);
+
+            R = (R < 255) ? R : 255;
+            G = (G < 255) ? G : 255;
+            B = (B < 255) ? B : 255;
+
+            R = (R > 0) ? R : 0;
+            G = (G > 0) ? G : 0;
+            B = (B > 0) ? B : 0;
+
+            let RR = ((R.toString(16).length == 1) ? "0" + R.toString(16) : R.toString(16));
+            let GG = ((G.toString(16).length == 1) ? "0" + G.toString(16) : G.toString(16));
+            let BB = ((B.toString(16).length == 1) ? "0" + B.toString(16) : B.toString(16));
+
+            return "#" + RR + GG + BB;
+        }
+
+        /**
+         * 丸型ケーキ（円柱）を描画する
+         * @param {string} baseColor - 土台の色
+         * @param {string | null} frostingColor - コーティングの色
+         */
+        function drawRoundCake(baseColor, frostingColor) {
+            const topY = CAKE_CENTER_Y - CAKE_Y_OFFSET;
+            const bottomY = topY + CAKE_HEIGHT;
+
+            // 1. 側面（長方形）
+            ctx.fillStyle = baseColor;
+            ctx.beginPath();
+            ctx.rect(CAKE_CENTER_X - CAKE_ROUND_RADIUS_X, topY, CAKE_ROUND_RADIUS_X * 2, CAKE_HEIGHT);
+            ctx.fill();
+
+            // 2. 下の面（楕円）
+            ctx.fillStyle = shadeColor(baseColor, -15);
+            ctx.beginPath();
+            ctx.ellipse(CAKE_CENTER_X, bottomY, CAKE_ROUND_RADIUS_X, CAKE_ROUND_RADIUS_Y, 0, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            // 3. 上の面（楕円） - コーティングがない場合の土台の色
+            ctx.fillStyle = shadeColor(baseColor, -5);
+            ctx.beginPath();
+            ctx.ellipse(CAKE_CENTER_X, topY, CAKE_ROUND_RADIUS_X, CAKE_ROUND_RADIUS_Y, 0, 0, 2 * Math.PI);
+            ctx.fill();
+
+            // 4. コーティング
+            if (frostingColor) {
+                // 上の面全体に塗る（立体感を出すためにグラデーションを使用）
+                const gradient = ctx.createRadialGradient(
+                    CAKE_CENTER_X, topY - CAKE_ROUND_RADIUS_Y / 4, 10,
+                    CAKE_CENTER_X, topY, CAKE_ROUND_RADIUS_X
+                );
+                gradient.addColorStop(0, shadeColor(frostingColor, 10)); // 中心は明るく
+                gradient.addColorStop(1, shadeColor(frostingColor, -10)); // 外側は暗く
+
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.ellipse(CAKE_CENTER_X, topY, CAKE_ROUND_RADIUS_X, CAKE_ROUND_RADIUS_Y, 0, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                // 側面の上部を少し覆う（垂れ下がり・立体感）
+                ctx.fillStyle = frostingColor; // 均一な色
+                ctx.beginPath();
+                ctx.rect(CAKE_CENTER_X - CAKE_ROUND_RADIUS_X, topY, CAKE_ROUND_RADIUS_X * 2, 12); // 少しだけ厚み
+                ctx.fill();
+
+                // ケーキの縁の小さなホイップ（立体感を強調）
+                for (let angle = 0; angle < 2 * Math.PI; angle += Math.PI / 10) {
+                    const x = CAKE_CENTER_X + CAKE_ROUND_RADIUS_X * Math.cos(angle);
+                    const y = topY + CAKE_ROUND_RADIUS_Y * Math.sin(angle);
+                    ctx.fillStyle = shadeColor(frostingColor, 15);
+                    ctx.beginPath();
+                    ctx.arc(x, y, 4, 0, 2 * Math.PI);
+                    ctx.fill();
+                }
+            }
+
+            // 5. 境界線を描画 - 線を細く、色を薄く
+            ctx.strokeStyle = '#666'; 
+            ctx.lineWidth = 1; // 線を細く
+            ctx.beginPath();
+            ctx.ellipse(CAKE_CENTER_X, topY, CAKE_ROUND_RADIUS_X, CAKE_ROUND_RADIUS_Y, 0, 0, 2 * Math.PI);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.moveTo(CAKE_CENTER_X - CAKE_ROUND_RADIUS_X, topY);
+            ctx.lineTo(CAKE_CENTER_X - CAKE_ROUND_RADIUS_X, bottomY);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(CAKE_CENTER_X + CAKE_ROUND_RADIUS_X, topY);
+            ctx.lineTo(CAKE_CENTER_X + CAKE_ROUND_RADIUS_X, bottomY);
+            ctx.stroke();
+        }
+
+        /**
+         * 四角型ケーキ（直方体）を描画する (簡易的な斜め投影)
+         * @param {string} baseColor - 土台の色
+         * @param {string | null} frostingColor - コーティングの色
+         */
+        function drawSquareCake(baseColor, frostingColor) {
+            const width = CAKE_SQUARE_SIZE;
+            const height = CAKE_HEIGHT;
+            const depth = CAKE_SQUARE_DEPTH_OFFSET;
+            const topY = CAKE_CENTER_Y - height * 0.7; 
+            const leftX = CAKE_CENTER_X - width / 2;
+
+            // 1. 側面（前面）
+            ctx.fillStyle = baseColor;
+            ctx.beginPath();
+            ctx.fillRect(leftX, topY, width, height);
+            ctx.fill();
+
+            // 2. 右側面
+            ctx.fillStyle = shadeColor(baseColor, -10);
+            ctx.beginPath();
+            ctx.moveTo(leftX + width, topY);
+            ctx.lineTo(leftX + width, topY + height);
+            ctx.lineTo(leftX + width + depth, topY + height - depth);
+            ctx.lineTo(leftX + width + depth, topY - depth);
+            ctx.closePath();
+            ctx.fill();
+
+            // 3. 上面
+            const topColor = baseColor;
+            ctx.fillStyle = shadeColor(topColor, -5);
+            ctx.beginPath();
+            ctx.moveTo(leftX, topY); // Front-left
+            ctx.lineTo(leftX + depth, topY - depth); // Back-left
+            ctx.lineTo(leftX + width + depth, topY - depth); // Back-right
+            ctx.lineTo(leftX + width, topY); // Front-right
+            ctx.closePath();
+            ctx.fill();
+            
+            // 4. コーティング
+            if (frostingColor) {
+                ctx.fillStyle = frostingColor; 
+                
+                // 上面
+                ctx.beginPath();
+                ctx.moveTo(leftX, topY);
+                ctx.lineTo(leftX + depth, topY - depth);
+                ctx.lineTo(leftX + width + depth, topY - depth);
+                ctx.lineTo(leftX + width, topY);
+                ctx.closePath();
+                ctx.fill();
+
+                // 右側面の上部
+                ctx.beginPath();
+                ctx.moveTo(leftX + width, topY);
+                ctx.lineTo(leftX + width, topY + 12); // 厚み
+                ctx.lineTo(leftX + width + depth, topY + 12 - depth);
+                ctx.lineTo(leftX + width + depth, topY - depth);
+                ctx.closePath();
+                ctx.fill();
+
+                // 前面の上部
+                ctx.beginPath();
+                ctx.fillRect(leftX, topY, width, 12);
+                ctx.fill();
+            }
+
+            // 5. 境界線を描画 (上面) - 線を細く、色を薄く
+            ctx.strokeStyle = '#666'; 
+            ctx.lineWidth = 1; // 線を細く
+            ctx.beginPath();
+            ctx.moveTo(leftX, topY);
+            ctx.lineTo(leftX + depth, topY - depth);
+            ctx.lineTo(leftX + width + depth, topY - depth);
+            ctx.lineTo(leftX + width, topY);
+            ctx.lineTo(leftX, topY);
+            ctx.stroke();
+        }
+
+        /**
+         * ケーキ全体を再描画する
+         */
+        function redrawCake() {
+            // 1. キャンバス全体をクリア
+            ctx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+
+            if (!cakeState.shape) {
+                 // 形が未選択の場合のメッセージ
+                ctx.fillStyle = '#AAAAAA';
+                ctx.font = '24px Inter';
+                ctx.textAlign = 'center';
+                ctx.fillText('🎂 形を選んでね 🎂', CAKE_CENTER_X, CAKE_CENTER_Y);
+                return;
+            }
+
+            // 土台の色を決定
+            let baseColor;
+            switch (cakeState.base) {
+                case 'white': baseColor = '#F0D1A0'; break; // スポンジ
+                case 'chocolate': baseColor = '#5D4037'; break; // チョコ
+                case 'pink': baseColor = '#F4BBBE'; break; // いちご
+                default: baseColor = '#F0D1A0';
+            }
+
+            // コーティングの色を決定
+            let frostingColor = null;
+            if (cakeState.frosting) {
+                switch (cakeState.frosting) {
+                    case 'white': frostingColor = '#F8F8FF'; break; // 生クリーム
+                    case 'chocolate': frostingColor = '#A1887F'; break; // チョコクリーム
+                    case 'pink': frostingColor = '#FADDE1'; break; // いちごクリーム
+                }
+            }
+
+            // 2. ケーキの土台とコーティングを描画
+            if (cakeState.shape === 'round') {
+                drawRoundCake(baseColor, frostingColor);
+            } else if (cakeState.shape === 'square') {
+                drawSquareCake(baseColor, frostingColor);
+            }
+
+            // 3. デコレーションを描画
+            // ホイップクリームはカスタム描画、その他は絵文字
+            cakeState.toppings.forEach(topping => {
+                if (PIPING_COLORS[topping.value]) {
+                    // ホイップクリームの描画 (カスタム)
+                    drawPiping(topping.x, topping.y, PIPING_COLORS[topping.value]);
+                } else {
+                    // 絵文字の描画
+                    ctx.font = '40px sans-serif'; 
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(topping.value, topping.x, topping.y);
+                }
+            });
+        }
+
+        /**
+         * ホイップクリーム（絞り出しの形）を描画する (より渦巻き感を強調し、サイズを調整)
+         */
+        function drawPiping(x, y, color) {
+            // サイズを大きく調整。絵文字(40px)と同等かやや小さくなるように
+            const size = 20; // 半径
+            const height = size * 1.8; // 全高
+
+            const highlightColor = shadeColor(color, 35);
+            const shadowColor = shadeColor(color, -15);
+            
+            // 1. 影と土台
+            ctx.fillStyle = shadowColor;
+            ctx.beginPath();
+            ctx.ellipse(x, y, size * 1.1, size * 0.6, 0, 0, 2 * Math.PI);
+            ctx.fill();
+
+            // 2. 渦巻きの表現 (下から上に3段の楕円を重ねる)
+            const spiralSteps = 3;
+            for (let i = 0; i < spiralSteps; i++) {
+                // y座標: 下から上に
+                const currentY = y - (i * (height / spiralSteps) / 1.2);
+                // 半径: 上に行くほど小さく
+                const currentRadius = size * (1 - i * 0.2); 
+                // 色: 上に行くほどハイライト
+                const currentBrightness = 15 * i;
+
+                ctx.fillStyle = shadeColor(color, currentBrightness);
+                ctx.beginPath();
+                // 楕円を重ねて絞り出しの段差と立体感を出す
+                ctx.ellipse(x, currentY, currentRadius, currentRadius * 0.7, 0, 0, 2 * Math.PI);
+                ctx.fill();
+            }
+
+            // 3. 最上部のドーム (最も明るく、丸みを持たせる)
+            const domeY = y - height + size * 0.4;
+            ctx.fillStyle = shadeColor(color, 20);
+            ctx.beginPath();
+            ctx.ellipse(x, domeY, size * 0.45, size * 0.35, 0, 0, 2 * Math.PI);
+            ctx.fill();
+
+            // 4. ハイライト (光沢)
+            ctx.fillStyle = highlightColor;
+            ctx.beginPath();
+            ctx.arc(x - size * 0.2, domeY - size * 0.1, size * 0.1, 0, 2 * Math.PI); 
+            ctx.fill();
+        }
+
+
+        // 初期描画
+        redrawCake();
+
+        /**
+         * コントロールボタンのイベントハンドラ
+         */
+        document.querySelectorAll('.decoration-btn').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const type = e.currentTarget.dataset.type;
+                const value = e.currentTarget.dataset.value;
+
+                // 選択状態をリセット
+                document.querySelectorAll(`[data-type="${type}"]`).forEach(btn => btn.classList.remove('selected'));
+                e.currentTarget.classList.add('selected');
+                
+                // メッセージを一旦リセット
+                messageBox.textContent = '';
+
+
+                if (type === 'shape') {
+                    cakeState.shape = value;
+                    messageBox.textContent = '2. 土台の色を選ぼう！';
+                    // 形が変わったら、色・クリーム・デコレーションはリセットしない
+                    redrawCake();
+                } else if (type === 'base') {
+                    if (!cakeState.shape) {
+                        messageBox.textContent = '先に1. ケーキの形を選んでね！';
+                        e.currentTarget.classList.remove('selected');
+                        return;
+                    }
+                    cakeState.base = value;
+                    selectedItem.type = null; 
+                    selectedItem.value = null;
+                    messageBox.textContent = '3. コーティングを選ぼう！';
+                    redrawCake();
+                } else if (type === 'frosting') {
+                    if (!cakeState.base) {
+                        messageBox.textContent = '先に2. 土台の色を選んでね！';
+                        e.currentTarget.classList.remove('selected');
+                        return;
+                    }
+                    cakeState.frosting = value;
+                    selectedItem.type = null;
+                    selectedItem.value = null;
+                    messageBox.textContent = '4. デコレーションを選んで、ケーキをクリック！';
+                    redrawCake();
+                } else if (type === 'topping') {
+                    if (!cakeState.frosting) {
+                        messageBox.textContent = 'デコレーションの前に、3. コーティングを塗ってね！';
+                        e.currentTarget.classList.remove('selected');
+                        return;
+                    }
+                    selectedItem.type = 'topping';
+                    selectedItem.value = value;
+                    const itemName = PIPING_COLORS[value] ? 'ホイップクリーム' : value;
+                    messageBox.textContent = `「${itemName}」を選んだよ！ケーキの好きなところをクリックしてね！`;
+                }
+            });
+        });
+
+        /**
+         * キャンバスのクリックイベントハンドラ（デコレーション配置用）
+         */
+        canvas.addEventListener('click', (e) => {
+            if (selectedItem.type === 'topping' && selectedItem.value && cakeState.frosting) {
+                // キャンバス内でのクリック座標を取得
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+
+                // 座標を現在のキャンバスサイズに合わせてスケーリング
+                const scaleX = canvas.width / rect.width;
+                const scaleY = canvas.height / rect.height;
+                const finalX = x * scaleX;
+                const finalY = y * scaleY;
+
+                // ケーキ上面の範囲を計算 (丸型/四角型で判定を分ける)
+                let topAreaYMin, topAreaYMax;
+                if (cakeState.shape === 'round') {
+                    // 丸型: 上の楕円の範囲内か
+                    const topOfCakeY = CAKE_CENTER_Y - CAKE_Y_OFFSET;
+                    topAreaYMin = topOfCakeY - CAKE_ROUND_RADIUS_Y;
+                    topAreaYMax = topOfCakeY + CAKE_ROUND_RADIUS_Y * 2; // ケーキ上面から少し下まで許容
+                } else if (cakeState.shape === 'square') {
+                    // 四角型: 上面が描画されるY範囲 (簡易判定)
+                    const height = CAKE_HEIGHT;
+                    const depth = CAKE_SQUARE_DEPTH_OFFSET;
+                    const topY = CAKE_CENTER_Y - height * 0.7; 
+                    topAreaYMin = topY - depth;
+                    topAreaYMax = topY + height / 2;
+                } else {
+                    messageBox.textContent = 'デコレーションの前に、土台とコーティングを選んでね！';
+                    return;
+                }
+
+                if (finalY >= topAreaYMin && finalY <= topAreaYMax) {
+                    cakeState.toppings.push({
+                        x: finalX,
+                        y: finalY,
+                        value: selectedItem.value
+                    });
+                    redrawCake();
+                    const itemName = PIPING_COLORS[selectedItem.value] ? 'ホイップクリーム' : selectedItem.value;
+                    messageBox.textContent = `「${itemName}」を置いたよ！どんどん飾ろう！`;
+                } else {
+                    messageBox.textContent = 'デコレーションはケーキの上に乗せてね！';
+                }
+
+            } else if (!cakeState.shape) {
+                messageBox.textContent = 'まずは1. 形を選んでね！';
+            } else if (!cakeState.base) {
+                messageBox.textContent = 'まずは2. 土台の色を選んでね！';
+            } else if (!cakeState.frosting) {
+                messageBox.textContent = 'まずは3. コーティングを塗ってね！';
+            } else if (!selectedItem.value) {
+                messageBox.textContent = '4. 左のパネルからデコレーションアイテムを選んでね！';
+            }
+        });
+
+        /**
+         * 一つ戻る（Undo）ボタン
+         */
+        document.getElementById('undoButton').addEventListener('click', () => {
+            if (cakeState.toppings.length > 0) {
+                cakeState.toppings.pop(); // 最後のデコレーションを削除
+                redrawCake();
+                messageBox.textContent = '↩️ デコレーションを一つ戻したよ。';
+            } else {
+                messageBox.textContent = '戻すデコレーションがないよ！';
+            }
+        });
+
+        /**
+         * リセットボタン
+         */
+        document.getElementById('resetButton').addEventListener('click', () => {
+            // window.confirm()は動作しないため、確認なしでリセットを即座に実行します。
+            cakeState = {
+                shape: null,
+                base: null,
+                frosting: null,
+                toppings: []
+            };
+            selectedItem = { type: null, value: null };
+            document.querySelectorAll('.decoration-btn').forEach(btn => btn.classList.remove('selected'));
+            messageBox.textContent = '新しいケーキ作りを始めよう！';
+            redrawCake();
+        });
+        
+        /**
+         * ダウンロードボタン (PNGファイルとして保存)
+         */
+        document.getElementById('downloadButton').addEventListener('click', () => {
+            if (!cakeState.base) {
+                messageBox.textContent = 'まだケーキがないよ！土台から作ってね！';
+                return;
+            }
+            // ダウンロードリンクを作成
+            const imageURL = canvas.toDataURL('image/png');
+            const link = document.createElement('a');
+            link.href = imageURL;
+            link.download = 'my_christmas_cake.png';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            messageBox.textContent = '🎉 完成！ケーキの画像をダウンロードしたよ！ 🎉';
+        });
+
+    </script>
+
+</body>
+</html>
